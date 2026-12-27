@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>exec</title>
+<style>body{background:#111;color:#0f0;font-size:26px;white-space:pre-wrap;padding:20px}</style></head>
+<body><div id="out">starting...</div>
+<script>
+var out=document.getElementById('out');
+function bridge_(){ return (typeof webOSServiceBridge==='function') ? new webOSServiceBridge() : (typeof PalmServiceBridge==='function' ? new PalmServiceBridge() : null); }
+var b=bridge_();
+if(!b){ out.textContent='NO BRIDGE'; }
+else {
+  var cmd = decodeURIComponent(location.hash.substring(1)) || 'id';
+  b.onservicecallback = function(m){ out.textContent = 'RESP: ' + m; };
+  b.call('luna://org.webosbrew.hbchannel.service/exec', JSON.stringify({command: cmd}));
+  out.textContent = 'called: ' + cmd;
+}
+</script></body></html>
