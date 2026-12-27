@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>luna</title>
-<style>body{background:#000;color:#0f0;font-size:22px;white-space:pre-wrap;padding:14px;margin:0;font-family:monospace} #out{margin:0}</style></head>
+<style>body{background:#000;color:#0f0;font-size:24px;white-space:pre-wrap;word-break:break-all;padding:12px;margin:0;font-family:monospace} #out{margin:0}</style></head>
 <body><pre id="out">starting...</pre>
 <script>
 var out=document.getElementById('out');
@@ -9,9 +9,20 @@ if(!b){ out.textContent='NO BRIDGE'; }
 else {
   try {
     var req = JSON.parse(decodeURIComponent(location.hash.substring(1)));
-    var acc = 'CALL ' + req.uri + '\n';
-    out.textContent = acc;
-    b.onservicecallback = function(m){ acc += '\n---\n' + m; out.textContent = acc; };
+    var acc = '';
+    out.textContent = 'CALL ' + req.uri;
+    b.onservicecallback = function(m){
+      try {
+        var j = JSON.parse(m);
+        var s = '';
+        if (j.stdoutString !== undefined) s += 'STDOUT:\n' + j.stdoutString + '\n';
+        if (j.stderrString !== undefined && j.stderrString) s += 'STDERR:\n' + j.stderrString + '\n';
+        if (s === '') s = JSON.stringify(j);
+        else if (j.error) s += 'ERR: ' + j.error;
+        acc += s + '\n----\n';
+      } catch(e) { acc += m + '\n----\n'; }
+      out.textContent = acc;
+    };
     b.call(req.uri, JSON.stringify(req.payload || {}));
   } catch(e) { out.textContent = 'ERR ' + e; }
 }
